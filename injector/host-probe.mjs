@@ -43,5 +43,6 @@ export const TEARDOWN_EXPR = `(() => {
   document.documentElement.removeAttribute('data-agy-we');
   document.documentElement.removeAttribute('data-agy-we-peek');
   document.documentElement.removeAttribute('data-agy-we-theme');
+  document.documentElement.removeAttribute('data-agy-we-sb-scrolled');
   return { removed: count > 0 };
 })()`;

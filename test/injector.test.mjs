@@ -37,6 +37,8 @@ test('injected client script, teardown expression, and scene-live renderer have 
   assert.ok(clientJs.includes('stallHealed'));
   assert.ok(clientJs.includes('batterySaver'));
   assert.ok(clientJs.includes('autoCaptureCover'));
+  assert.ok(clientJs.includes('data-agy-we-sb-scrolled'));
+  assert.ok(!clientJs.includes('position: relative !important;\n  top: auto !important;'));
 });
 
 test('isEligibleAntigravityPage filters host pages accurately', () => {

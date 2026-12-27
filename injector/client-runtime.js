@@ -170,6 +170,22 @@ html[data-agy-we="on"] [data-testid="sidebar-split"] [class*="section-header"] {
   background-color: transparent !important;
 }
 
+/* Scroll-gated frosted veil on sticky sidebar headers (prevents text bleed-through without altering virtualizer positioning) */
+html[data-agy-we="on"][data-agy-we-sb-scrolled="1"] [data-testid="sidebar-split"] :is(
+  [data-sidebar-section-drop-id][style*="sticky"],
+  [data-sidebar-section-drop-id][class*="sticky"],
+  [data-testid="section-header"][style*="sticky"],
+  [data-testid="section-header"][class*="sticky"],
+  [data-testid="pinned-section-header"],
+  [class*="sticky"],
+  [style*="sticky"]
+) {
+  background: linear-gradient(180deg, rgba(var(--agy-we-surface-rgb), 0.90) 74%, rgba(var(--agy-we-surface-rgb), 0.62) 92%, transparent) !important;
+  backdrop-filter: blur(14px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(120%) !important;
+  border-radius: 6px;
+}
+
 /* Left Sidebar: subtle unified tint without harsh border or separate blur box */
 html[data-agy-we="on"] div.bg-sidebar[role="navigation"] {
   background-color: rgba(var(--agy-we-surface-rgb), var(--agy-we-sidebar-delta, 0.06)) !important;
@@ -1105,6 +1121,37 @@ if (typeof navigator !== 'undefined' && typeof navigator.getBattery === 'functio
   }).catch(function () {});
 }
 
+var activeSidebarScrollEl = null;
+function isInsideSidebarSplit(el) {
+  if (!el || el === document || el === window) return false;
+  try {
+    return Boolean(
+      (typeof el.getAttribute === 'function' && (
+        el.getAttribute('data-testid') === 'conversation-list-sidebar'
+        || el.getAttribute('data-testid') === 'sidebar-split'
+      ))
+      || (typeof el.closest === 'function' && el.closest('[data-testid="sidebar-split"], [data-testid="conversation-list-sidebar"]'))
+    );
+  } catch (_) {
+    return false;
+  }
+}
+function syncSidebarScrolledAttr(scrolled) {
+  if (scrolled) document.documentElement.setAttribute('data-agy-we-sb-scrolled', '1');
+  else document.documentElement.removeAttribute('data-agy-we-sb-scrolled');
+}
+addListener(document, 'scroll', function (ev) {
+  var t = ev && ev.target;
+  if (!t || typeof t.scrollTop !== 'number' || !isInsideSidebarSplit(t)) return;
+  if (t.scrollTop > 2) {
+    activeSidebarScrollEl = t;
+    syncSidebarScrolledAttr(true);
+  } else if (!activeSidebarScrollEl || t === activeSidebarScrollEl || !activeSidebarScrollEl.isConnected) {
+    activeSidebarScrollEl = null;
+    syncSidebarScrolledAttr(false);
+  }
+}, { capture: true, passive: true });
+
 var bodyObserver = new MutationObserver(syncHostThemeAttr);
 bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 cleanups.push(function () { bodyObserver.disconnect(); });
@@ -1943,6 +1990,7 @@ window.__agyWeTeardown = function () {
   document.documentElement.removeAttribute('data-agy-we-clarity');
   document.documentElement.removeAttribute('data-agy-we-resp-glass');
   document.documentElement.removeAttribute('data-agy-we-contrast');
+  document.documentElement.removeAttribute('data-agy-we-sb-scrolled');
   var rs = document.documentElement.style;
   rs.removeProperty('--agy-we-veil-alpha');
   rs.removeProperty('--agy-we-sidebar-delta');
