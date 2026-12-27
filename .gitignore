@@ -1,0 +1,11 @@
+node_modules/
+dist/
+themes/we-live-*.json
+assets/home-*
+assets/chat-*
+*.log
+*.bak
+*.lock
+*.tmp
+.DS_Store
+Thumbs.db

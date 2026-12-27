@@ -1,0 +1,7 @@
+{
+  "name": "agy-wallpaper-engine",
+  "displayName": "Wallpaper Engine",
+  "version": "0.2.0",
+  "description": "Zero-ASAR native sidecar live Wallpaper Engine plugin for Antigravity (WebWallGL 3.5.1, HD video, sandboxed web wallpapers, liquid glass).",
+  "logo": "assets/logo.svg"
+}

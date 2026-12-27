@@ -1,0 +1,49 @@
+{
+  "name": "agy-wallpaper-engine",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "chuans13",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chuans13/agy-wallpaper-engine.git"
+  },
+  "homepage": "https://github.com/chuans13/agy-wallpaper-engine#readme",
+  "bugs": {
+    "url": "https://github.com/chuans13/agy-wallpaper-engine/issues"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "description": "Zero-ASAR native Sidecar live Wallpaper Engine plugin for Antigravity (WebWallGL 3.5.1, HD video, sandboxed web wallpapers, liquid glass) with optional MCP App studio source.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "verify": "node scripts/verify.mjs",
+    "check:syntax": "node scripts/verify.mjs --syntax-only",
+    "live": "node daemon/index.mjs",
+    "live:bg": "node scripts/start-bg.mjs",
+    "live:watcher": "node dist/live-watcher.mjs",
+    "live:autostart:on": "node scripts/autostart.mjs install",
+    "live:autostart:off": "node scripts/autostart.mjs uninstall",
+    "live:autostart:status": "node scripts/autostart.mjs status",
+    "live:remove": "node daemon/remove.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "webwallgl": "3.5.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "on-failure",
+  "display_name": "Wallpaper Engine Live Daemon",
+  "description": "Zero-ASAR live Wallpaper Engine WebWallGL & liquid glass background daemon for Antigravity."
+}
