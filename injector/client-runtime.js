@@ -103,6 +103,13 @@ function isLightHost() {
   return document.body.classList.contains('theme-light');
 }
 
+function isBrowserHoleActive() {
+  var b = document.body;
+  if (!b || typeof b.getAttribute !== 'function') return false;
+  return b.getAttribute('data-has-browser-hole') === 'true'
+    || b.getAttribute('data-has-drawer-browser-hole') === 'true';
+}
+
 function syncHostThemeAttr() {
   document.documentElement.setAttribute('data-agy-we-theme', isLightHost() ? 'light' : 'dark');
 }
@@ -114,12 +121,14 @@ html[data-agy-we="on"] {
   --agy-we-card-rgb: 22, 27, 40;
   --agy-we-border-rgba: rgba(255, 255, 255, 0.12);
   --agy-we-fade-bg: #090c14;
+  --agy-we-th-fg: #f8fafc;
 }
 html[data-agy-we="on"][data-agy-we-theme="light"] {
   --agy-we-surface-rgb: 255, 255, 255;
   --agy-we-card-rgb: 255, 255, 255;
   --agy-we-border-rgba: rgba(15, 23, 42, 0.12);
   --agy-we-fade-bg: #ffffff;
+  --agy-we-th-fg: #0f172a;
 }
 
 html[data-agy-we="on"] {
@@ -203,6 +212,38 @@ html[data-agy-we="on"] [data-testid="conversation-row-sidebar"][data-selected="t
 html[data-agy-we="on"] [data-main-content-body] div.pointer-events-none[class*="bottom-0"] {
   background: transparent !important;
   background-image: none !important;
+}
+
+/* Clear top-of-conversation white fade gradients, scroll shadows, and inset seam pseudo-elements */
+html[data-agy-we="on"] [data-main-content-header] {
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+html[data-agy-we="on"] [data-main-content-header]::before,
+html[data-agy-we="on"] [data-main-content-header]::after,
+html[data-agy-we="on"] [data-main-content-body]::before,
+html[data-agy-we="on"] [data-main-content-body]::after,
+html[data-agy-we="on"] [data-side-panel-body]::before,
+html[data-agy-we="on"] [data-side-panel-body]::after,
+html[data-agy-we="on"] [data-testid="conversation-view"]::before,
+html[data-agy-we="on"] [data-testid="conversation-view"]::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+html[data-agy-we="on"] [data-main-content-body] div.pointer-events-none[class*="top-0"]:not([data-testid="conversation-navigator"]):not(.inset-y-0):not(.bottom-0),
+html[data-agy-we="on"] [data-testid="conversation-view"] div.pointer-events-none[class*="top-0"]:not([data-testid="conversation-navigator"]):not(.inset-y-0):not(.bottom-0),
+html[data-agy-we="on"] [data-side-panel-body] div.pointer-events-none[class*="top-0"]:not([data-testid="conversation-navigator"]):not(.inset-y-0):not(.bottom-0),
+html[data-agy-we="on"] [data-main-content-body] div.pointer-events-none[class*="bg-gradient-to-b"],
+html[data-agy-we="on"] [data-testid="conversation-view"] div.pointer-events-none[class*="bg-gradient-to-b"],
+html[data-agy-we="on"] [data-testid="autoscroll-viewport"] ~ div.pointer-events-none:not([data-testid="conversation-navigator"]):not(.inset-y-0) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  opacity: 0 !important;
 }
 
 /* Interactive Floating Cards, Composer, Bubbles, Dialogs (iOS-style liquid glass) */
@@ -335,6 +376,48 @@ html[data-agy-we="on"][data-agy-we-resp-glass="1"] [data-testid="agent-response"
 html[data-agy-we="on"][data-agy-we-resp-glass="1"] [data-testid="agent-response"] pre {
   background-color: rgba(var(--agy-we-card-rgb), 0.72) !important;
 }
+
+/* Markdown tables: translucent glass frame & crisp high-contrast header (overrides opaque thead and light halo wash-out) */
+html[data-agy-we="on"][data-agy-we="on"][data-agy-we="on"] :is([data-markdown-root], [data-testid="agent-response"], [data-testid="planner-response-text"], [data-testid="artifact-view"]) :is(.agy-md-table.md-table-frame, .md-table-host > .md-table-scroll) {
+  background: rgba(var(--agy-we-card-rgb), 0.34) !important;
+  border-color: var(--agy-we-border-rgba) !important;
+  box-shadow: none !important;
+}
+html[data-agy-we="on"][data-agy-we="on"][data-agy-we="on"] :is([data-markdown-root], [data-testid="agent-response"], [data-testid="planner-response-text"], [data-testid="artifact-view"]) table thead,
+html[data-agy-we="on"][data-agy-we="on"][data-agy-we="on"] :is([data-markdown-root], [data-testid="agent-response"], [data-testid="planner-response-text"], [data-testid="artifact-view"]) table thead tr {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html[data-agy-we="on"][data-agy-we="on"][data-agy-we="on"] :is([data-markdown-root], [data-testid="agent-response"], [data-testid="planner-response-text"], [data-testid="artifact-view"]) table thead th {
+  background: rgba(var(--agy-we-card-rgb), 0.50) !important;
+  background-color: rgba(var(--agy-we-card-rgb), 0.50) !important;
+  background-image: none !important;
+  color: var(--agy-we-th-fg, var(--foreground)) !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+  border-bottom: 1px solid var(--agy-we-border-rgba) !important;
+}
+html[data-agy-we="on"][data-agy-we="on"][data-agy-we="on"] :is([data-markdown-root], [data-testid="agent-response"], [data-testid="planner-response-text"], [data-testid="artifact-view"]) table thead th * {
+  color: inherit !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+/* Built-in Browser Hole Avoidance: yield immediately so native Electron WebContentsView shows through */
+html[data-agy-we-hole="1"] {
+  --body-background: transparent !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html[data-agy-we-hole="1"] #agy-we-stage,
+body[data-has-browser-hole="true"] #agy-we-stage,
+body[data-has-drawer-browser-hole="true"] #agy-we-stage {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
 `;
 
 var styleEl = document.createElement('style');
@@ -450,7 +533,10 @@ function applyLiveVisualVars() {
   var live = STATE.live;
   if (!live) return;
   var rootEl = document.documentElement;
-  var on = Boolean(live.enabled && STATE.activeItem);
+  var hole = isBrowserHoleActive();
+  if (hole) rootEl.setAttribute('data-agy-we-hole', '1');
+  else rootEl.removeAttribute('data-agy-we-hole');
+  var on = Boolean(live.enabled && STATE.activeItem && !hole);
   if (on) {
     rootEl.setAttribute('data-agy-we', 'on');
     stageEl.style.display = 'block';
@@ -1066,6 +1152,7 @@ function recomputeAutoPause() {
     return;
   }
   var shouldPause = false;
+  if (isBrowserHoleActive()) shouldPause = true;
   if (live.pauseOnHidden && document.hidden) shouldPause = true;
   if (live.pauseOnBlur && !document.hasFocus()) shouldPause = true;
   if (shouldPause !== STATE.autoPaused) {
@@ -1152,8 +1239,28 @@ addListener(document, 'scroll', function (ev) {
   }
 }, { capture: true, passive: true });
 
-var bodyObserver = new MutationObserver(syncHostThemeAttr);
-bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+var lastBrowserHole = null;
+function syncBrowserHoleState() {
+  var hole = isBrowserHoleActive();
+  if (hole) document.documentElement.setAttribute('data-agy-we-hole', '1');
+  else document.documentElement.removeAttribute('data-agy-we-hole');
+  if (hole && STATE.peek) togglePeek(false);
+  if (hole !== lastBrowserHole) {
+    lastBrowserHole = hole;
+    if (STATE.live) applyLiveVisualVars();
+    else stageEl.style.display = hole ? 'none' : stageEl.style.display;
+    recomputeAutoPause();
+  }
+}
+syncBrowserHoleState();
+var bodyObserver = new MutationObserver(function () {
+  syncHostThemeAttr();
+  syncBrowserHoleState();
+});
+bodyObserver.observe(document.body, {
+  attributes: true,
+  attributeFilter: ['class', 'data-has-browser-hole', 'data-has-drawer-browser-hole'],
+});
 cleanups.push(function () { bodyObserver.disconnect(); });
 
 // --- 3. Shadow DOM Floating Pill & Frosted Glass Control Drawer ---
@@ -1991,6 +2098,7 @@ window.__agyWeTeardown = function () {
   document.documentElement.removeAttribute('data-agy-we-resp-glass');
   document.documentElement.removeAttribute('data-agy-we-contrast');
   document.documentElement.removeAttribute('data-agy-we-sb-scrolled');
+  document.documentElement.removeAttribute('data-agy-we-hole');
   var rs = document.documentElement.style;
   rs.removeProperty('--agy-we-veil-alpha');
   rs.removeProperty('--agy-we-sidebar-delta');

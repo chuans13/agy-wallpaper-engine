@@ -39,6 +39,10 @@ test('injected client script, teardown expression, and scene-live renderer have 
   assert.ok(clientJs.includes('autoCaptureCover'));
   assert.ok(clientJs.includes('data-agy-we-sb-scrolled'));
   assert.ok(!clientJs.includes('position: relative !important;\n  top: auto !important;'));
+  assert.ok(clientJs.includes('data-has-browser-hole'));
+  assert.ok(clientJs.includes('data-agy-we-hole'));
+  assert.ok(clientJs.includes('table thead th'));
+  assert.ok(clientJs.includes('div.pointer-events-none[class*="top-0"]'));
 });
 
 test('isEligibleAntigravityPage filters host pages accurately', () => {
