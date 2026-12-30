@@ -69,3 +69,9 @@ flowchart LR
 - **关闭即释放**：`live.enabled === false` 时销毁全部活跃图层（非仅 `display: none`），重新开启时按需重建。
 - **省电降帧**：结合 `pauseOnHidden` / `pauseOnBlur` 与 `navigator.getBattery()`（未充电且电量 ≤ 35% 时自动限制至 15 FPS）。
 - **启动缓存清理**：`PluginStore.pruneStaleCaches()` 在启动时清理过期/超量的 `baked-cache/`、`extracted/`、`live-frames/`、`tmp/`，始终保护当前生效壁纸、轮播播放列表、收藏及自定义封面。
+
+## 宿主 UI 适配与避让机制（`injector/client-runtime.js`）
+
+- **Browser Hole 自动避让**：通过 `MutationObserver` 监听 `body[data-has-browser-hole]` 与 `body[data-has-drawer-browser-hole]`，维护 `html[data-agy-we-hole="1"]`。检测到洞口激活时立即隐藏 `#agy-we-stage`、暂撤 `data-agy-we="on"`（恢复 `html`/`body` 透明穿透与宿主原生底色）并触发自动暂停以节省 GPU；保留活跃图层，关闭浏览器后即时无重载恢复。卸载时由 `__agyWeTeardown` 与 `TEARDOWN_EXPR` 同步清理。
+- **侧边栏虚拟列表保护**：不改写 `[data-sidebar-section-drop-id]` 等虚拟化列表容器的 `position` / `top`（避免破坏内联纵向坐标导致项目标题与对话行错位叠压）。通过捕获阶段 `scroll` 监听维护 `html[data-agy-we-sb-scrolled="1"]`（`scrollTop > 2`），顶部时保持透明，滚动后仅为吸顶分组栏叠加半透明磨砂底渐变。
+- **Markdown 表格与对话区渐隐清理**：以 3 层 `html[data-agy-we="on"]` 特异性规则适配 `.agy-md-table.md-table-frame` / `.md-table-scroll` 与 `thead th` 的半透明玻璃底，并借助 `--agy-we-th-fg`（浅色 `#0f172a` / 深色 `#f8fafc`）与 `text-shadow: none !important` 保持表头锐利；同时清理对话区顶部与底部的 `pointer-events-none` 白色渐隐层（`top-0` / `bottom-0` / `bg-gradient-to-b`）及 `[data-main-content-header]` / `[data-main-content-body]` / `[data-side-panel-body]` / `[data-testid="conversation-view"]` 的接缝伪元素阴影。
