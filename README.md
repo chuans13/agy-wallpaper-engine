@@ -13,6 +13,14 @@
 
 ## 安装、校验与部署
 
+### 方式 A：从 Releases 直接下载（推荐，免构建）
+
+1. 打开 [Releases](https://github.com/chuans13/agy-wallpaper-engine/releases) 下载最新版本的 `agy-wallpaper-engine-v*.zip`（可选用同目录 `SHA256SUMS.txt` 校验）；
+2. 将压缩包内的 `agy-wallpaper-engine/` 目录解压到 `~/.gemini/config/plugins/`（确保路径为 `~/.gemini/config/plugins/agy-wallpaper-engine/plugin.json`）；
+3. 在 Antigravity 插件页开启 **Wallpaper Engine** 即可（需本机 Node.js `>= 22.12.0`）。
+
+### 方式 B：从源码校验并部署
+
 在 Windows PowerShell 下（如 `.ps1` 受策略限制，请使用 `npm.cmd`）：
 
 ```powershell

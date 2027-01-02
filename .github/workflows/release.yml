@@ -1,0 +1,95 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.2.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify, build, and test
+        run: npm run verify
+
+      - name: Package pure Sidecar plugin zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          fi
+          STAGE="release-stage/agy-wallpaper-engine"
+          rm -rf release-stage
+          mkdir -p "$STAGE/assets" "$STAGE/sidecars/daemon" "$STAGE/dist"
+          cp plugin.json "$STAGE/"
+          cp assets/logo.svg "$STAGE/assets/"
+          cp sidecars/daemon/sidecar.json sidecars/daemon/main.mjs "$STAGE/sidecars/daemon/"
+          cp dist/daemon.mjs dist/remove.mjs dist/client-runtime.js dist/manifest.json "$STAGE/dist/"
+          cp -R dist/webwallgl "$STAGE/dist/webwallgl"
+          ZIP_NAME="agy-wallpaper-engine-${TAG}.zip"
+          (cd release-stage && zip -r "../${ZIP_NAME}" agy-wallpaper-engine)
+          sha256sum "${ZIP_NAME}" > SHA256SUMS.txt
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+
+      - name: Extract release notes from CHANGELOG.md
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const tag = process.env.TAG || "";
+            const ver = tag.replace(/^v/i, "");
+            const zip = process.env.ZIP_NAME || `agy-wallpaper-engine-${tag}.zip`;
+            if (!fs.existsSync("CHANGELOG.md")) process.exit(0);
+            const md = fs.readFileSync("CHANGELOG.md", "utf8").replace(/\r\n/g, "\n");
+            const esc = ver.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const re = new RegExp(`^## \\[?${esc}\\]?[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m");
+            const m = md.match(re);
+            if (!m) process.exit(0);
+            const body = m[1].trim();
+            if (!body) process.exit(0);
+            const installTip = `\n\n### 快速安装（预打包纯净 Sidecar 插件）\n\n1. 下载附件 \`${zip}\`；\n2. 将压缩包内的 \`agy-wallpaper-engine/\` 目录解压到 \`~/.gemini/config/plugins/\`（确保路径为 \`~/.gemini/config/plugins/agy-wallpaper-engine/plugin.json\`）；\n3. 在 Antigravity 插件页开启 **Wallpaper Engine** 即可（需本机 Node.js \`>= 22.12.0\`）。\n`;
+            fs.writeFileSync("release-notes.md", body + installTip, "utf8");
+          '
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            if [ -s release-notes.md ]; then
+              gh release edit "${TAG}" --title "${TAG}" --notes-file release-notes.md
+            fi
+            gh release upload "${TAG}" "${ZIP_NAME}" SHA256SUMS.txt --clobber
+          else
+            if [ -s release-notes.md ]; then
+              gh release create "${TAG}" "${ZIP_NAME}" SHA256SUMS.txt --title "${TAG}" --notes-file release-notes.md
+            else
+              gh release create "${TAG}" "${ZIP_NAME}" SHA256SUMS.txt --title "${TAG}" --generate-notes
+            fi
+          fi
