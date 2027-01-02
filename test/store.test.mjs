@@ -59,6 +59,9 @@ test('PluginStore strictly rejects invalid types, out-of-range values, and overs
     const store = new PluginStore(dir);
     assert.throws(() => store.save({ live: { fps: 'fast' } }), /Invalid number/);
     assert.throws(() => store.save({ live: { veilAlpha: 5 } }), /out of range/);
+    assert.throws(() => store.save({ live: { textClarity: 'invalid-mode' } }), /Invalid value/);
+    store.save({ live: { textClarity: 'stroke' } });
+    assert.equal(store.get().live.textClarity, 'stroke');
     assert.throws(() => store.save({ appearance: { accentHex: 'not-a-hex' } }), /Invalid hex/);
     assert.throws(() => store.save('bad-patch'), /plain object/);
 

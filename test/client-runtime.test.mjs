@@ -224,7 +224,7 @@ test('client-runtime hydrates with control header, falls back on scene error, ha
     },
     activeItem: sceneItem,
     properties: {},
-    overrides: {},
+    overrides: { lsx: -0.24, newproperty1: false },
     webStorage: {},
     hasLiveFrame: false,
     rotation: { enabled: false, playlist: [] },
@@ -299,7 +299,17 @@ test('client-runtime hydrates with control header, falls back on scene error, ha
   let iframes = dom.findElements((el) => el.tagName === 'IFRAME');
   assert.equal(iframes.length, 1);
   assert.ok(iframes[0].src.includes('/scene-live/index.html'));
+  assert.ok(decodeURIComponent(iframes[0].src).includes('"lsx":-0.24'));
   assert.ok(!iframes[0].src.includes(controlToken));
+
+  dom.windowObj.dispatchMessage(iframes[0].contentWindow, {
+    __agyWeScene: 1,
+    type: 'we:ready',
+    width: 1920,
+    height: 1080,
+  });
+  await flushMicrotasks();
+  assert.ok(iframes[0].posted.some((m) => m.type === 'we:props' && m.properties.lsx === -0.24 && m.properties.newproperty1 === false));
 
   dom.windowObj.dispatchMessage(iframes[0].contentWindow, {
     __agyWeScene: 1,

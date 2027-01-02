@@ -23,6 +23,7 @@ test('injected client script, teardown expression, and scene-live renderer have 
   assert.ok(SCENE_LIVE_RENDERER_JS.includes('videoTexScale'));
   assert.ok(SCENE_LIVE_RENDERER_JS.includes('antiAliasing'));
   assert.ok(SCENE_LIVE_RENDERER_JS.includes('autoQuality'));
+  assert.ok(SCENE_LIVE_RENDERER_JS.includes('applyInitialPropsForGen'));
   assert.ok(SCENE_LIVE_RENDERER_JS.includes('../diag'));
   assert.ok(!SCENE_LIVE_RENDERER_JS.includes('../api/diag'));
   assert.ok(SCENE_LIVE_RENDERER_JS.includes('we:captured'));
@@ -43,6 +44,12 @@ test('injected client script, teardown expression, and scene-live renderer have 
   assert.ok(clientJs.includes('data-agy-we-hole'));
   assert.ok(clientJs.includes('table thead th'));
   assert.ok(clientJs.includes('div.pointer-events-none[class*="top-0"]'));
+  assert.ok(clientJs.includes('data-agy-we-clarity="stroke"'));
+  assert.ok(clientJs.includes('paint-order: stroke fill'));
+  assert.ok(clientJs.includes('-webkit-text-stroke'));
+  assert.ok(clientJs.includes(':not(pre) > code'));
+  assert.ok(clientJs.includes('color: #020617 !important;'));
+  assert.ok(!clientJs.includes('font-weight: 600 !important;'));
 });
 
 test('isEligibleAntigravityPage filters host pages accurately', () => {
@@ -184,10 +191,11 @@ test('startLiveDaemon serves scene-live assets and control REST API end-to-end',
     const upd = await (await fetch(`${daemon.apiBase}/api/live`, {
       method: 'POST',
       headers: authHeaders,
-      body: JSON.stringify({ fit: 'cover', sidebarDelta: 0.12 }),
+      body: JSON.stringify({ fit: 'cover', sidebarDelta: 0.12, textClarity: 'stroke' }),
     })).json();
     assert.equal(upd.live.fit, 'cover');
     assert.equal(upd.live.sidebarDelta, 0.12);
+    assert.equal(upd.live.textClarity, 'stroke');
 
     // web-storage API
     const wsSet = await (await fetch(`${daemon.apiBase}/api/web-storage/${token}`, {
@@ -281,4 +289,100 @@ test('startLiveDaemon serves scene-live assets and control REST API end-to-end',
     assert.equal(fs.existsSync(path.join(dataDir, 'daemon.json')), false);
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('SCENE_LIVE_RENDERER_JS replays initial props after inst.load completes on boot and we:load', async () => {
+  const events = [];
+  const listeners = new Map();
+  const deferreds = [];
+
+  const mockInst = {
+    info: { width: 1920, height: 1080, layerCount: 1 },
+    canvas: { width: 1920, height: 1080 },
+    stats: { fps: 60, running: true, firstFrameMs: 12 },
+    on() {},
+    setFit() {},
+    setFps() {},
+    setVolume() {},
+    pause() {},
+    resume() {},
+    pushPointer() {},
+    pointerLeave() {},
+    destroy() {},
+    setProperties(props) {
+      events.push(`setProperties:${JSON.stringify(props)}`);
+    },
+    load() {
+      events.push('load:start');
+      return new Promise((resolve) => {
+        deferreds.push(() => {
+          events.push('load:done');
+          resolve();
+        });
+      });
+    },
+  };
+
+  const windowObj = {
+    innerWidth: 1920,
+    innerHeight: 1080,
+    parent: { postMessage() {} },
+    WebWallGL: {
+      httpSource: (u) => ({ url: u }),
+      createScene: () => mockInst,
+    },
+    addEventListener(type, fn) {
+      if (!listeners.has(type)) listeners.set(type, []);
+      listeners.get(type).push(fn);
+    },
+    removeEventListener() {},
+  };
+  windowObj.parent = { postMessage() {} };
+
+  const initialProps = { lsx: -0.24, newproperty1: false };
+  const context = vm.createContext({
+    window: windowObj,
+    document: {
+      getElementById: () => ({ clientWidth: 1920, clientHeight: 1080, querySelector: () => null }),
+    },
+    location: { search: `?token=tok1&props=${encodeURIComponent(JSON.stringify(initialProps))}` },
+    URLSearchParams,
+    Object,
+    JSON,
+    String,
+    Number,
+    Boolean,
+    Error,
+    encodeURIComponent,
+    Math,
+    Date,
+    Promise,
+    requestAnimationFrame: (cb) => cb(),
+    cancelAnimationFrame: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    setInterval: () => 1,
+    clearInterval: () => {},
+  });
+
+  vm.runInContext(SCENE_LIVE_RENDERER_JS, context, { filename: 'scene-live-renderer.js' });
+  assert.equal(deferreds.length, 1);
+  assert.deepEqual(events, ['load:start']);
+
+  deferreds.shift()();
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(events, ['load:start', 'load:done', `setProperties:${JSON.stringify(initialProps)}`]);
+
+  events.length = 0;
+  for (const fn of listeners.get('message') || []) {
+    fn({ data: { type: 'we:load', token: 'tok2', properties: { speed: 1.5 } } });
+  }
+  assert.equal(deferreds.length, 1);
+  assert.deepEqual(events, ['load:start']);
+
+  deferreds.shift()();
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(events, ['load:start', 'load:done', 'setProperties:{"speed":1.5}']);
 });

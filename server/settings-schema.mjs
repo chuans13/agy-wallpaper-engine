@@ -49,7 +49,7 @@ export const LIVE_SPEC = {
   sidebarDelta: { type: 'number', min: 0, max: 0.6, default: 0.06 },
   cardAlpha: { type: 'number', min: 0.1, max: 1, default: 0.72 },
   glassBlur: { type: 'number', min: 0, max: 32, default: 12 },
-  textClarity: { type: 'enum', values: ['off', 'halo', 'strong'], default: 'halo' },
+  textClarity: { type: 'enum', values: ['off', 'halo', 'strong', 'stroke'], default: 'halo' },
   responseGlass: { type: 'boolean', default: true },
   responseGlassAlpha: { type: 'number', min: 0, max: 1, default: 0.58 },
   textContrast: { type: 'boolean', default: true },

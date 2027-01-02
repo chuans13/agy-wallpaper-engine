@@ -362,8 +362,20 @@ html[data-agy-we="on"][data-agy-we-clarity="halo"][data-agy-we-theme="dark"] :is
 html[data-agy-we="on"][data-agy-we-clarity="strong"][data-agy-we-theme="dark"] :is([data-testid="sidebar-split"], [data-main-content-header], [data-testid="conversation-view"]) {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.98), 0 0 10px rgba(0, 0, 0, 0.88), 0 0 4px rgba(0, 0, 0, 0.9);
 }
-html[data-agy-we="on"][data-agy-we-clarity] :is(pre, pre *, code, .surface-composer-card, .surface-composer-card *) {
+html[data-agy-we="on"][data-agy-we-clarity="stroke"][data-agy-we-theme="light"] :is([data-testid="sidebar-split"], [data-main-content-header], [data-testid="conversation-view"]) {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.4px rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.75), 0 0 5px rgba(255, 255, 255, 0.55);
+}
+html[data-agy-we="on"][data-agy-we-clarity="stroke"][data-agy-we-theme="dark"] :is([data-testid="sidebar-split"], [data-main-content-header], [data-testid="conversation-view"]) {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.6px rgba(9, 12, 20, 0.92);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.88), 0 0 5px rgba(0, 0, 0, 0.60);
+}
+html[data-agy-we="on"][data-agy-we-clarity] :is(pre, pre *, code, kbd, input, textarea, [contenteditable], .surface-composer-card, .surface-composer-card *, svg, svg *) {
   text-shadow: none !important;
+  -webkit-text-stroke: 0 transparent !important;
+  paint-order: normal !important;
 }
 html[data-agy-we="on"][data-agy-we-resp-glass="1"] [data-testid="agent-response"] {
   background-color: rgba(var(--agy-we-card-rgb), var(--agy-we-resp-alpha, 0.58)) !important;
@@ -396,11 +408,36 @@ html[data-agy-we="on"][data-agy-we="on"][data-agy-we="on"] :is([data-markdown-ro
   color: var(--agy-we-th-fg, var(--foreground)) !important;
   opacity: 1 !important;
   text-shadow: none !important;
+  -webkit-text-stroke: 0 transparent !important;
+  paint-order: normal !important;
   border-bottom: 1px solid var(--agy-we-border-rgba) !important;
 }
 html[data-agy-we="on"][data-agy-we="on"][data-agy-we="on"] :is([data-markdown-root], [data-testid="agent-response"], [data-testid="planner-response-text"], [data-testid="artifact-view"]) table thead th * {
   color: inherit !important;
   opacity: 1 !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 transparent !important;
+  paint-order: normal !important;
+}
+
+/* Inline code pills: deeper high-contrast ink without thickening glyphs */
+html[data-agy-we="on"][data-agy-we="on"][data-agy-we="on"][data-agy-we-theme="light"] :is([data-testid="conversation-view"], [data-markdown-root], [data-testid="agent-response"], [data-testid="planner-response-text"], [data-testid="artifact-view"]) :not(pre) > code {
+  color: #020617 !important;
+  opacity: 1 !important;
+}
+html[data-agy-we="on"][data-agy-we="on"][data-agy-we="on"][data-agy-we-theme="dark"] :is([data-testid="conversation-view"], [data-markdown-root], [data-testid="agent-response"], [data-testid="planner-response-text"], [data-testid="artifact-view"]) :not(pre) > code {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+html[data-agy-we="on"][data-agy-we="on"][data-agy-we-clarity="stroke"][data-agy-we-theme="light"] :is([data-testid="conversation-view"], [data-markdown-root], [data-testid="agent-response"], [data-testid="planner-response-text"], [data-testid="artifact-view"]) :not(pre) > code {
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.72) !important;
+}
+html[data-agy-we="on"][data-agy-we="on"][data-agy-we-clarity="stroke"][data-agy-we-theme="dark"] :is([data-testid="conversation-view"], [data-markdown-root], [data-testid="agent-response"], [data-testid="planner-response-text"], [data-testid="artifact-view"]) :not(pre) > code {
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.80) !important;
+}
+html[data-agy-we="on"][data-agy-we="on"][data-agy-we="on"] .surface-composer-card :is(code, code *) {
+  -webkit-text-stroke: 0 transparent !important;
+  paint-order: normal !important;
   text-shadow: none !important;
 }
 
@@ -553,7 +590,7 @@ function applyLiveVisualVars() {
   }
   syncHostThemeAttr();
 
-  var clarity = live.textClarity === 'off' || live.textClarity === 'strong' ? live.textClarity : 'halo';
+  var clarity = live.textClarity === 'off' || live.textClarity === 'strong' || live.textClarity === 'stroke' ? live.textClarity : 'halo';
   if (clarity === 'off') rootEl.removeAttribute('data-agy-we-clarity');
   else rootEl.setAttribute('data-agy-we-clarity', clarity);
 
@@ -1083,6 +1120,9 @@ addListener(window, 'message', function (ev) {
       STATE.stageStatus = layer.statusText;
       renderDrawerStatus();
     }
+    if (STATE.propOverrides && Object.keys(STATE.propOverrides).length) {
+      postToLayer(layer, { type: 'we:props', properties: STATE.propOverrides });
+    }
     // Auto GPU frame backfill after first frame passes luminance gate
     if (STATE.live && STATE.live.autoCaptureCover !== false && !STATE.hasLiveFrame && layer.item) {
       postToLayer(layer, { type: 'we:capture', maxDim: 1280, auto: true });
@@ -1602,7 +1642,7 @@ function renderDrawer() {
   var body = el('div', { className: 'd-body' });
 
   if (STATE.drawerTab === 'display') {
-    var clarity = live.textClarity === 'off' || live.textClarity === 'strong' ? live.textClarity : 'halo';
+    var clarity = live.textClarity === 'off' || live.textClarity === 'strong' || live.textClarity === 'stroke' ? live.textClarity : 'halo';
     var respOn = live.responseGlass !== false;
     var contrastOn = live.textContrast !== false;
 
@@ -1634,6 +1674,7 @@ function renderDrawer() {
           el('button', { className: 'btn' + (clarity === 'off' ? ' active' : ''), text: '关闭', onClick: function () { patchLive({ textClarity: 'off' }); } }),
           el('button', { className: 'btn' + (clarity === 'halo' ? ' active' : ''), text: '柔和', onClick: function () { patchLive({ textClarity: 'halo' }); } }),
           el('button', { className: 'btn' + (clarity === 'strong' ? ' active' : ''), text: '强效', onClick: function () { patchLive({ textClarity: 'strong' }); } }),
+          el('button', { className: 'btn' + (clarity === 'stroke' ? ' active' : ''), text: '描边', onClick: function () { patchLive({ textClarity: 'stroke' }); } }),
         ]),
       ]),
       el('div', { className: 'row-between' }, [

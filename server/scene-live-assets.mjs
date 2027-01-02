@@ -82,6 +82,8 @@ export const SCENE_LIVE_RENDERER_JS = `(function () {
       if (parsed && typeof parsed === 'object') initialProps = parsed;
     }
   } catch (_) {}
+  var activeInitialProps = initialProps;
+  var propsAppliedGen = 0;
 
   var host = document.getElementById('wp');
   var readySignaled = false;
@@ -190,9 +192,19 @@ export const SCENE_LIVE_RENDERER_JS = `(function () {
     });
   }
 
+  function applyInitialPropsForGen(gen) {
+    if (destroyed || !inst || gen !== loadGen || propsAppliedGen === gen) return;
+    propsAppliedGen = gen;
+    if (activeInitialProps && Object.keys(activeInitialProps).length) {
+      try { inst.setProperties(activeInitialProps); } catch (_) {}
+    }
+  }
+
   function startFrameVerification(info, gen) {
     if (destroyed || (gen !== undefined && gen !== loadGen)) return;
-    if (failed || readySignaled || verifyStarted || !inst) return;
+    if (failed || !inst) return;
+    applyInitialPropsForGen(loadGen);
+    if (readySignaled || verifyStarted) return;
     verifyStarted = true;
     var curGen = loadGen;
     if (typeof inst.captureAsync !== 'function') {
@@ -241,6 +253,7 @@ export const SCENE_LIVE_RENDERER_JS = `(function () {
     readySignaled = false;
     failed = false;
     verifyStarted = false;
+    activeInitialProps = (nextOpts && nextOpts.properties && typeof nextOpts.properties === 'object') ? nextOpts.properties : {};
     if (nextOpts) {
       try {
         if (nextOpts.fit && FITS[nextOpts.fit]) {
@@ -249,12 +262,12 @@ export const SCENE_LIVE_RENDERER_JS = `(function () {
         }
         if (nextOpts.fps !== undefined) inst.setFps(Math.max(10, Math.min(60, Number(nextOpts.fps) || 30)));
         if (nextOpts.volume !== undefined) inst.setVolume(Math.max(0, Math.min(1, Number(nextOpts.volume) || 0)));
-        if (nextOpts.properties && typeof nextOpts.properties === 'object') inst.setProperties(nextOpts.properties);
       } catch (_) {}
     }
     var nextSource = api.httpSource('../scene-files/' + encodeURIComponent(nextToken));
     inst.load(nextSource).then(function () {
       if (destroyed || curGen !== loadGen) return;
+      applyInitialPropsForGen(curGen);
       startFrameVerification(inst.info, curGen);
     }).catch(function (err) {
       if (destroyed || curGen !== loadGen || failed) return;
@@ -323,6 +336,7 @@ export const SCENE_LIVE_RENDERER_JS = `(function () {
     var bootGen = loadGen;
     inst.load(source).then(function () {
       if (destroyed || loadGen !== bootGen) return;
+      applyInitialPropsForGen(bootGen);
       startFrameVerification(inst.info, bootGen);
     }).catch(function (err) {
       if (destroyed || loadGen !== bootGen || failed) return;
@@ -368,6 +382,7 @@ export const SCENE_LIVE_RENDERER_JS = `(function () {
         if (msg.paused) inst.pause();
         else inst.resume();
       } else if (msg.type === 'we:props' && msg.properties && typeof msg.properties === 'object') {
+        activeInitialProps = Object.assign({}, activeInitialProps || {}, msg.properties);
         inst.setProperties(msg.properties);
       } else if (msg.type === 'we:pointer') {
         inst.pushPointer(Number(msg.u) || 0, Number(msg.v) || 0, Number(msg.buttons) || 0);
