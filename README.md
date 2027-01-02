@@ -3,7 +3,7 @@
 将本机 **Wallpaper Engine** 壁纸库接入 **Antigravity** 的纯净 **Native Sidecar** 动态壁纸插件（仓库：[chuans13/agy-wallpaper-engine](https://github.com/chuans13/agy-wallpaper-engine)）。
 
 - **部署形态（v0.2.0）**：零 `app.asar` 修改、零快捷方式修改、对模型零 Token 开销，通过 `sidecars/daemon/sidecar.json` 由 Antigravity 原生托管生命周期（开 AGY / 开插件自动启动，关 AGY / 关插件自动退出并无痕还原）。
-- **核心能力**：内置 **WebWallGL 3.5.1** 实时渲染场景、高清视频、沙箱 Web 壁纸（含属性握手与受控 `localStorage`）、4K `.tex` 原图与 GPU 抓帧多级降级链、双图层零闪烁切换、液态玻璃与文字清晰度增强、自动轮播与完整预设快照；已内置侧边栏吸顶分组栏滚动磨砂遮底、Markdown 表格表头对比度适配、对话区顶部渐隐清理与内置浏览器（Browser Hole）自动避让；源码仓库同时保留可选 MCP App 工作台源码（`server/` + `app/`）。
+- **核心能力**：内置 **WebWallGL 3.5.1** 实时渲染场景（含自定义属性持久化与重载后自动回放）、高清视频、沙箱 Web 壁纸（含属性握手与受控 `localStorage`）、4K `.tex` 原图与 GPU 抓帧多级降级链、双图层零闪烁切换、液态玻璃与文字清晰度增强（含字幕级 `stroke` 外描边与行内代码深色高对比度适配）、自动轮播与完整预设快照；已内置侧边栏吸顶分组栏滚动磨砂遮底、Markdown 表格表头对比度适配、对话区顶部渐隐清理与内置浏览器（Browser Hole）自动避让；源码仓库同时保留可选 MCP App 工作台源码（`server/` + `app/`）。
 
 ## 环境要求
 
